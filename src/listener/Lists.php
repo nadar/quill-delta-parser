@@ -68,8 +68,8 @@ class Lists extends BlockListener
      */
     public function render(Lexer $lexer)
     {
-        // the list tags (ol/ul) which are currently open, one entry per indent level
-        /** @var array<int, string> $openLists */
+        // the list tags (ol/ul) which are currently open together with whether they are a checklist, one entry per indent level
+        /** @var array<int, array{0: string, 1: bool}> $openLists */
         $openLists = [];
         // whether the deepest open list has an open list item
         $isItemOpen = false;
@@ -124,16 +124,16 @@ class Lists extends BlockListener
 
             // close all nested lists which are deeper than the current list element
             while (count($openLists) > $indent + 1) {
-                $output .= '</li></'.array_pop($openLists).'>'.PHP_EOL;
+                $output .= '</li></'.array_pop($openLists)[0].'>'.PHP_EOL;
             }
 
             // close the previous list element on the same level, and when two list types
-            // are after each other (OL and UL) close the previous list so the new one will open
+            // are after each other (OL and UL, or a checklist and a bullet list) close the previous list so the new one will open
             if (count($openLists) === $indent + 1) {
                 $output .= '</li>'.PHP_EOL;
                 $isItemOpen = false;
-                if (end($openLists) !== $listTag) {
-                    $output .= '</'.array_pop($openLists).'>'.PHP_EOL;
+                if (end($openLists) !== [$listTag, $isCheck]) {
+                    $output .= '</'.array_pop($openLists)[0].'>'.PHP_EOL;
                     $isItemOpen = $openLists !== [];
                 }
             }
@@ -153,7 +153,7 @@ class Lists extends BlockListener
                 }
 
                 $output .= '>'.PHP_EOL;
-                $openLists[] = $listTag;
+                $openLists[] = [$listTag, $isCheck];
                 $isItemOpen = false;
             }
 
@@ -179,7 +179,7 @@ class Lists extends BlockListener
             //   b. or its the last element in the picked list.
             if ($isLast || $pick->isLast()) {
                 while ($openLists !== []) {
-                    $output .= '</li></'.array_pop($openLists).'>'.PHP_EOL;
+                    $output .= '</li></'.array_pop($openLists)[0].'>'.PHP_EOL;
                 }
 
                 $isItemOpen = false;
