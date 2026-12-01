@@ -6,6 +6,7 @@ use nadar\quill\listener\Align;
 use nadar\quill\listener\BackgroundColor;
 use nadar\quill\listener\Blockquote;
 use nadar\quill\listener\Bold;
+use nadar\quill\listener\Code;
 use nadar\quill\listener\CodeBlock;
 use nadar\quill\listener\Color;
 use nadar\quill\listener\Font;
@@ -154,6 +155,7 @@ class Lexer
         $this->registerListener(new BackgroundColor());
         $this->registerListener(new Link());
         $this->registerListener(new Strike());
+        $this->registerListener(new Code());
         $this->registerListener(new Underline());
         $this->registerListener(new Heading());
         $this->registerListener(new CodeBlock());
