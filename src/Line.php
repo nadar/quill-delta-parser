@@ -92,6 +92,12 @@ class Line
     protected $hasNewline;
 
     /**
+     * @var boolean Whether the line comes from a text (string) insert, so its content is never handled as an embed (json insert).
+     * @since 3.9.2
+     */
+    protected $isTextInsert = false;
+
+    /**
      * @var array<Listener> Listeners which postponed their processing until the embed (json insert) of this line is converted.
      */
     protected $deferredListeners = [];
@@ -114,8 +120,9 @@ class Line
      * @param array<mixed> $attributes
      * @param boolean $hadEndNewline Whether this element orignali had an newline at the end.
      * @param boolean $hasNewline
+     * @param boolean $isTextInsert Whether the line comes from a text (string) insert and not from an embed (array) insert. {@since 3.9.2}
      */
-    public function __construct($index, $input, array $attributes, Lexer $lexer, $hadEndNewline, $hasNewline)
+    public function __construct($index, $input, array $attributes, Lexer $lexer, $hadEndNewline, $hasNewline, $isTextInsert = false)
     {
         $this->index = $index;
         $this->input = $input;
@@ -123,6 +130,7 @@ class Line
         $this->lexer = $lexer;
         $this->hadEndNewline = $hadEndNewline;
         $this->hasNewline = $hasNewline;
+        $this->isTextInsert = $isTextInsert;
     }
 
     /**
@@ -570,6 +578,11 @@ class Line
      */
     public function isJsonInsert()
     {
+        // text which only looks like json (for example typed by a user) is not an embed
+        if ($this->isTextInsert) {
+            return false;
+        }
+
         return Lexer::isJson($this->input);
     }
 
