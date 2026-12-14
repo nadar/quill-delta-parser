@@ -279,7 +279,7 @@ class Lexer
                         $hasNewline = false;
                     }
 
-                    $lines[$i] = new Line($i, $value, $delta['attributes'] ?? [], $this, $hadEndNewline, $hasNewline);
+                    $lines[$i] = new Line($i, $value, $delta['attributes'] ?? [], $this, $hadEndNewline, $hasNewline, !is_array($delta['insert']));
                     ++$i;
                 }
             }
