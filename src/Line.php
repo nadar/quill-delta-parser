@@ -262,7 +262,7 @@ class Line
     public function renderPrepend()
     {
         ksort($this->prepend);
-        return implode("", array_unique($this->prepend));
+        return implode("", $this->prepend);
     }
 
     /**
